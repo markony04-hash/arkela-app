@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PaBiLi - Data Sync</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body style="background: #000; color: #ffff00; font-family: 'Caveat', cursive; text-align: center; padding: 50px;">
+    <h1>Data Sync Solution</h1>
+    
+    <div style="background: #333; padding: 30px; border-radius: 10px; max-width: 600px; margin: 0 auto;">
+        <h2>Step 1: Export Data from Working Page</h2>
+        <p>Go to your signup page (the one with 16 users) and click the "Check Database" button.</p>
+        <p>Copy ALL the text that appears in the alert.</p>
+        
+        <h2>Step 2: Paste Data Here</h2>
+        <textarea id="data-input" placeholder="Paste the database data from signup page here..." style="width: 100%; height: 200px; padding: 10px; border-radius: 5px; border: none; background: #222; color: #ffff00; font-family: monospace;"></textarea>
+        
+        <h2>Step 3: Sync Data</h2>
+        <button onclick="syncData()" style="background: #ff6b35; color: white; padding: 15px 30px; border: none; border-radius: 5px; cursor: pointer; font-size: 1.2rem;">🔄 Sync Data to All Pages</button>
+        
+        <div id="result" style="margin-top: 20px; padding: 15px; border-radius: 5px; background: #444;"></div>
+    </div>
+    
+    <script src="database.js"></script>
+    <script>
+        function syncData() {
+            const dataInput = document.getElementById('data-input').value.trim();
+            const resultDiv = document.getElementById('result');
+            
+            if (!dataInput) {
+                resultDiv.innerHTML = '<p style="color: #ff6b35;">Please paste data from signup page first.</p>';
+                return;
+            }
+            
+            try {
+                // Try to parse as JSON first
+                let users = [];
+                const jsonMatch = dataInput.match(/\[.*\]/s);
+                if (jsonMatch) {
+                    users = JSON.parse(jsonMatch[0]);
+                } else {
+                    // Manual parsing as fallback
+                    const lines = dataInput.split('\n');
+                    let currentUser = {};
+                    
+                    for (let i = 0; i < lines.length; i++) {
+                        const line = lines[i].trim();
+                        
+                        if (line.includes('User ') && line.includes(':')) {
+                            if (currentUser.username || currentUser.name) {
+                                users.push(currentUser);
+                            }
+                            currentUser = {
+                                id: Date.now().toString() + Math.random(),
+                                createdAt: new Date().toISOString()
+                            };
+                        }
+                        
+                        if (line.includes('Username:') || line.includes('Name:')) {
+                            const value = line.split(':')[1]?.trim();
+                            if (value) {
+                                if (line.includes('Username:')) currentUser.username = value;
+                                if (line.includes('Name:')) currentUser.name = value;
+                            }
+                        }
+                        if (line.includes('Phone:')) {
+                            const value = line.split(':')[1]?.trim();
+                            if (value) currentUser.phone = value;
+                        }
+                        if (line.includes('Address:')) {
+                            const value = line.split(':')[1]?.trim();
+                            if (value) currentUser.address = value;
+                        }
+                        if (line.includes('Password:')) {
+                            const value = line.split(':')[1]?.trim();
+                            if (value) currentUser.password = value;
+                        }
+                        if (line.includes('Email:')) {
+                            const value = line.split(':')[1]?.trim();
+                            if (value && value !== 'N/A') currentUser.email = value;
+                        }
+                    }
+                    
+                    if (currentUser.username || currentUser.name) {
+                        users.push(currentUser);
+                    }
+                }
+                
+                // Save to localStorage and sessionStorage
+                localStorage.setItem('users', JSON.stringify(users));
+                sessionStorage.setItem('pabili_sync', JSON.stringify(users));
+                
+                resultDiv.innerHTML = `<p style="color: #00ff00;">✅ Success! Synced ${users.length} users to all pages.</p>
+                resultDiv.style.background = '#1a5f1a';
+                
+                console.log('Synced users:', users.length);
+                
+                // Provide quick test links
+                setTimeout(() => {
+                    resultDiv.innerHTML += `<br><br><p style="color: #ffff00;">Now you can test login:</p>
+                    resultDiv.innerHTML += `<a href="login.html" style="color: #2196F3; text-decoration: underline;">🔐 Go to Login Page</a><br>`;
+                    resultDiv.innerHTML += `<a href="test-login-direct.html" style="color: #2196F3; text-decoration: underline;">🧪 Test Login Directly</a>`;
+                }, 2000);
+                
+            } catch (error) {
+                resultDiv.innerHTML = `<p style="color: #ff6b35;">❌ Error: ${error.message}</p>`;
+                resultDiv.style.background = '#5f1a1a';
+            }
+        }
+    </script>
+</body>
+</html>

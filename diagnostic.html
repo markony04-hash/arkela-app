@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Diagnostic</title>
+</head>
+<body style="background: #000; color: #ffff00; font-family: monospace; padding: 20px;">
+    <h1>Database Diagnostic Report</h1>
+    <div id="report"></div>
+    
+    <script src="database.js"></script>
+    <script>
+        function runDiagnostic() {
+            const report = document.getElementById('report');
+            let output = '<h2>Diagnostic Results:</h2><br>';
+            
+            // Check localStorage
+            output += '<h3>localStorage Check:</h3><br>';
+            const usersData = localStorage.getItem('users');
+            output += `users key exists: ${!!usersData}<br>`;
+            output += `users data: ${usersData}<br><br>`;
+            
+            // Check database object
+            output += '<h3>Database Object Check:</h3><br>';
+            output += `userDB exists: ${typeof userDB !== 'undefined'}<br>`;
+            output += `userDB.getAllUsers exists: ${typeof userDB.getAllUsers === 'function'}<br><br>`;
+            
+            // Check database methods
+            if (typeof userDB !== 'undefined') {
+                try {
+                    const users = userDB.getAllUsers();
+                    output += `<h3>Database Users:</h3><br>`;
+                    output += `User count: ${users.length}<br>`;
+                    output += `Users array: ${JSON.stringify(users, null, 2)}<br><br>`;
+                    
+                    // Check current user
+                    const currentUser = userDB.getCurrentUser();
+                    output += `<h3>Current User:</h3><br>`;
+                    output += `Current user: ${JSON.stringify(currentUser)}<br><br>`;
+                    
+                } catch (error) {
+                    output += `<h3>Database Error:</h3><br>`;
+                    output += `Error: ${error.message}<br><br>`;
+                }
+            }
+            
+            // Test database operations
+            output += '<h3>Test Operations:</h3><br>';
+            try {
+                // Test user creation
+                const testUser = {
+                    username: 'test_user_' + Date.now(),
+                    phone: '123456789',
+                    address: 'Test Address',
+                    password: 'test123'
+                };
+                
+                output += `Creating test user: ${testUser.username}<br>`;
+                const result = userDB.signUp(testUser);
+                output += `Sign up result: ${JSON.stringify(result)}<br><br>`;
+                
+                // Verify user was created
+                const usersAfter = userDB.getAllUsers();
+                output += `Users after creation: ${usersAfter.length}<br>`;
+                output += `Last user: ${JSON.stringify(usersAfter[usersAfter.length - 1])}<br><br>`;
+                
+            } catch (error) {
+                output += `Test operation error: ${error.message}<br><br>`;
+            }
+            
+            report.innerHTML = output;
+            
+            // Also log to console for debugging
+            console.log('=== DATABASE DIAGNOSTIC COMPLETE ===');
+            console.log('localStorage users:', localStorage.getItem('users'));
+            console.log('Database users:', userDB.getAllUsers());
+        }
+        
+        // Run diagnostic when page loads
+        document.addEventListener('DOMContentLoaded', runDiagnostic);
+    </script>
+</body>
+</html>

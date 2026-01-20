@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PaBiLi - Test Login</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body style="background: #000; color: #ffff00; font-family: monospace; padding: 20px;">
+    <h1>Test Login from Same Context</h1>
+    
+    <div style="background: #333; padding: 20px; margin: 20px 0; border-radius: 10px;">
+        <h2>Current Database Status:</h2>
+        <div id="status">Checking...</div>
+    </div>
+    
+    <div style="background: #333; padding: 20px; margin: 20px 0; border-radius: 10px;">
+        <h2>Quick Login Test:</h2>
+        <input type="text" id="test-username" placeholder="Username" style="width: 100%; margin: 10px 0; padding: 10px; border-radius: 5px; border: none; background: #222; color: #ffff00;"><br>
+        <input type="password" id="test-password" placeholder="Password" style="width: 100%; margin: 10px 0; padding: 10px; border-radius: 5px; border: none; background: #222; color: #ffff00;"><br>
+        <button onclick="testLogin()" style="background: #ff6b35; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer;">Test Login</button>
+        <div id="login-result" style="margin-top: 10px;"></div>
+    </div>
+    
+    <div style="background: #333; padding: 20px; margin: 20px 0; border-radius: 10px;">
+        <h2>All Available Users:</h2>
+        <div id="user-list">Loading...</div>
+    </div>
+    
+    <button onclick="goHome()" style="background: #2c2c2c; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer;">Go Home</button>
+    
+    <script src="database.js"></script>
+    <script>
+        function updateStatus() {
+            const users = userDB.getAllUsers();
+            const statusDiv = document.getElementById('status');
+            const userListDiv = document.getElementById('user-list');
+            
+            statusDiv.innerHTML = `
+                <p>Total Users: ${users.length}</p>
+                <p>localStorage Data: ${localStorage.getItem('users')}</p>
+            `;
+            
+            if (users.length === 0) {
+                userListDiv.innerHTML = '<p>No users found in database.</p>';
+            } else {
+                let html = '<ul>';
+                users.forEach((user, index) => {
+                    const displayName = user.username || user.name || 'Unknown';
+                    html += `<li><strong>${index + 1}. ${displayName}</strong> - Phone: ${user.phone}, Address: ${user.address}</li>`;
+                });
+                html += '</ul>';
+                userListDiv.innerHTML = html;
+            }
+        }
+        
+        function testLogin() {
+            const username = document.getElementById('test-username').value.trim();
+            const password = document.getElementById('test-password').value;
+            const resultDiv = document.getElementById('login-result');
+            
+            if (!username || !password) {
+                resultDiv.innerHTML = '<p style="color: red;">Please enter both username and password</p>';
+                return;
+            }
+            
+            console.log('Testing login with:', username, password);
+            const result = userDB.login(username, password);
+            
+            if (result.success) {
+                const displayName = result.user.name || result.user.username || 'User';
+                resultDiv.innerHTML = `<p style="color: #00ff00;">✓ Login successful! Welcome, ${displayName}!</p>`;
+            } else {
+                resultDiv.innerHTML = `<p style="color: #ff6b35;">✗ Login failed: ${result.message}</p>`;
+            }
+        }
+        
+        function goHome() {
+            window.location.href = 'index.html';
+        }
+        
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateStatus();
+        });
+    </script>
+</body>
+</html>

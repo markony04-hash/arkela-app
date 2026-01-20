@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PaBiLi - Database Check</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="signup-container">
+        <div class="logo">PaBiLi</div>
+        <div class="home-icon" onclick="goHome()"></div>
+        <div class="database-content">
+            <h2 class="form-title">Database Contents</h2>
+            <div id="database-info"></div>
+            <button onclick="clearDatabase()" class="submit-button">Clear Database</button>
+            <button onclick="resetDatabase()" class="cancel-button">Reset Database</button>
+            <button onclick="checkDatabase()" class="submit-button">Refresh Data</button>
+        </div>
+    </div>
+    
+    <script src="database.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            checkDatabase();
+        });
+
+        function checkDatabase() {
+            console.log('=== CHECK DATABASE DEBUG ===');
+            console.log('userDB object:', userDB);
+            console.log('localStorage users:', localStorage.getItem('users'));
+            
+            const users = userDB.getAllUsers();
+            console.log('Users from userDB.getAllUsers():', users);
+            console.log('Users length:', users ? users.length : 'null');
+            
+            const databaseInfo = document.getElementById('database-info');
+            
+            if (!users || users.length === 0) {
+                console.log('No users found - showing empty message');
+                databaseInfo.innerHTML = '<p style="color: white; text-align: center;">No users found in database.</p>';
+            } else {
+                console.log('Found', users.length, 'users - displaying them');
+                let html = '<h3 style="color: white; margin-bottom: 20px;">Current Users:</h3>';
+                users.forEach((user, index) => {
+                    const displayName = user.username || user.name || 'Unknown';
+                    const displayEmail = user.email || 'N/A';
+                    html += `
+                        <div style="background: rgba(255,255,255,0.1); padding: 15px; margin: 10px 0; border-radius: 5px; color: #2c2c2c;">
+                            <strong>User ${index + 1}:</strong><br>
+                            <strong>Name/Username:</strong> ${displayName}<br>
+                            <strong>Email:</strong> ${displayEmail}<br>
+                            <strong>Phone:</strong> ${user.phone}<br>
+                            <strong>Address:</strong> ${user.address}<br>
+                            <strong>Password:</strong> ${user.password}<br>
+                            <strong>Created:</strong> ${new Date(user.createdAt).toLocaleString()}
+                        </div>
+                    `;
+                });
+                databaseInfo.innerHTML = html;
+                console.log('Database info updated in DOM');
+            }
+        }
+
+        function clearDatabase() {
+            if (confirm('Are you sure you want to clear all users?')) {
+                localStorage.removeItem('users');
+                localStorage.removeItem('currentUser');
+                checkDatabase();
+                alert('Database cleared!');
+            }
+        }
+
+        function resetDatabase() {
+            if (confirm('Are you sure you want to reset the database? This will clear all data and reinitialize.')) {
+                // Clear and reinitialize database
+                userDB.clearDatabase();
+                // Reinitialize empty database
+                userDB.initializeDatabase();
+                checkDatabase();
+                alert('Database has been reset and reinitialized!');
+            }
+        }
+
+        function goHome() {
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

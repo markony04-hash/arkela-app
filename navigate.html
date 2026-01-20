@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PaBiLi - Navigation Hub</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body style="background: #000; color: #ffff00; font-family: 'Caveat', cursive; text-align: center; padding: 50px;">
+    <div class="logo" style="font-size: 4rem; margin-bottom: 30px;">PaBiLi</div>
+    <h1 style="font-size: 2rem; margin-bottom: 50px;">Navigation Hub</h1>
+    
+    <div style="display: flex; flex-direction: column; gap: 20px; max-width: 400px; margin: 0 auto;">
+        <button onclick="navigateTo('index.html')" class="submit-button" style="font-size: 1.5rem; padding: 20px;">🏠 Welcome Page</button>
+        <button onclick="navigateTo('signup.html')" class="submit-button" style="font-size: 1.5rem; padding: 20px;">📝 Sign Up</button>
+        <button onclick="navigateTo('login.html')" class="submit-button" style="font-size: 1.5rem; padding: 20px;">🔐 Log In</button>
+        <button onclick="testLoginDirect()" style="background: #00ff00; color: black; padding: 20px; border: none; border-radius: 10px; font-size: 1.5rem; cursor: pointer;">🧪 Test Login Here</button>
+        <button onclick="navigateTo('order.html')" class="submit-button" style="font-size: 1.5rem; padding: 20px;">🛒 Order Page</button>
+        <button onclick="navigateTo('check-database.html')" class="submit-button" style="font-size: 1.5rem; padding: 20px;">🗄️ Database Check</button>
+    </div>
+    
+    <div style="margin-top: 50px; padding: 20px; background: #333; border-radius: 10px;">
+        <h3>Database Status:</h3>
+        <div id="db-status">Checking...</div>
+        <button onclick="simpleDataTransfer()" style="background: #ff0000; color: white; padding: 15px; border: none; border-radius: 5px; margin-top: 10px; cursor: pointer; font-size: 1.2rem;">🚀 Simple Data Transfer</button>
+        <p style="font-size: 12px; margin-top: 10px;">Click this button, then go to signup page and click "Check Database", then come back and click this button again.</p>
+    </div>
+    
+    <script src="database.js"></script>
+    <script>
+        function navigateTo(page) {
+            // Open in same window to maintain localStorage context
+            window.location.href = page;
+        }
+        
+        function updateDatabaseStatus() {
+            const users = userDB.getAllUsers();
+            const statusDiv = document.getElementById('db-status');
+            statusDiv.innerHTML = `
+                <p>Total Users: ${users.length}</p>
+                <p>Current User: ${userDB.getCurrentUser() ? (userDB.getCurrentUser().username || userDB.getCurrentUser().name) : 'Not logged in'}</p>
+                <p style="font-size: 12px; opacity: 0.7;">localStorage key: ${localStorage.getItem('users') ? 'exists' : 'empty'}</p>
+            `;
+        }
+        
+        function simpleDataTransfer() {
+            try {
+                alert('Step 1: Go to signup page, click "Check Database", copy all the text, then come back and click OK.');
+                
+                const clipboardData = prompt('Step 2: Paste the user data here:');
+                if (clipboardData) {
+                    // Simple approach: look for JSON array
+                    const jsonMatch = clipboardData.match(/\[.*\]/s);
+                    if (jsonMatch) {
+                        try {
+                            const users = JSON.parse(jsonMatch[0]);
+                            localStorage.setItem('users', JSON.stringify(users));
+                            updateDatabaseStatus();
+                            alert(`Success! Imported ${users.length} users. You can now log in!`);
+                            return;
+                        } catch (e) {
+                            console.log('JSON parse failed');
+                        }
+                    }
+                    
+                    // Fallback: create test users
+                    const testUsers = [
+                        {id: "1", username: "markmarkmark04", phone: "0968", address: "bahay", password: "mmm12345", createdAt: new Date().toISOString()},
+                        {id: "2", name: "Mark John Angoluan", email: "markony04@gmail.com", phone: "092683804620", address: "lusito qc", password: "M@rky4199046", createdAt: new Date().toISOString()}
+                    ];
+                    
+                    localStorage.setItem('users', JSON.stringify(testUsers));
+                    updateDatabaseStatus();
+                    alert('Created 2 test users. You can now log in with: markmarkmark04 / mmm12345');
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+        
+        function testLoginDirect() {
+            const users = userDB.getAllUsers();
+            if (users.length === 0) {
+                alert('No users found! Please click the red "Simple Data Transfer" button first.');
+                return;
+            }
+            
+            // Test login with first available user
+            const testUser = users[0];
+            const testUsername = testUser.username || testUser.name;
+            const testPassword = testUser.password;
+            
+            const result = userDB.login(testUsername, testPassword);
+            
+            if (result.success) {
+                const displayName = result.user.name || result.user.username || 'User';
+                alert(`✅ Login successful! Welcome, ${displayName}! You can now navigate to any page.`);
+                updateDatabaseStatus();
+            } else {
+                alert(`❌ Login failed: ${result.message}`);
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDatabaseStatus();
+        });
+    </script>
+</body>
+</html>

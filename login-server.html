@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PaBiLi - Log In</title>
+    <link rel="stylesheet" href="/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo">PaBiLi</div>
+        <div class="home-icon" onclick="goHome()"></div>
+        <div class="login-form">
+            <h2 class="form-title">Welcome Back</h2>
+            <form id="login-form" onsubmit="return false;">
+                <div class="form-group">
+                    <label for="username">Username:</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <div class="form-buttons">
+                    <button type="submit" class="submit-button">Log In</button>
+                    <button type="button" class="cancel-button" onclick="goHome()">Cancel</button>
+                </div>
+                <div class="form-footer">
+                    <p>Don't have an account? <a href="/signup.html" class="link">Sign up</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        function validateLoginForm(username, password) {
+            if (!username || !password) {
+                alert('Please fill in all fields');
+                return false;
+            }
+            
+            if (password.length < 6) {
+                alert('Password must be at least 6 characters long');
+                return false;
+            }
+            
+            return true;
+        }
+        
+        function logIn() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            
+            if (!validateLoginForm(username, password)) {
+                return;
+            }
+            
+            const loginData = {
+                username,
+                password
+            };
+            
+            fetch('/api/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(loginData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Login successful! Welcome back, ' + (data.user.name || data.user.username) + '!');
+                    window.location.href = '/';
+                } else {
+                    alert('Login failed: ' + data.message);
+                }
+            })
+            .catch(error => {
+                alert('Error: ' + error.message);
+            });
+        }
+        
+        function goHome() {
+            window.location.href = '/';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PaBiLi - Debug Database</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="debug-container">
+        <div class="logo">PaBiLi</div>
+        <div class="home-icon" onclick="goHome()"></div>
+        <div class="debug-content">
+            <h2 class="form-title">Database Debug</h2>
+            <div id="users-list"></div>
+            <button onclick="clearDatabase()" class="submit-button">Clear Database</button>
+            <button onclick="checkLogin()" class="cancel-button">Test Login</button>
+        </div>
+    </div>
+    
+    <script src="database.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            displayUsers();
+        });
+
+        function displayUsers() {
+            const users = userDB.getAllUsers();
+            const usersList = document.getElementById('users-list');
+            
+            if (users.length === 0) {
+                usersList.innerHTML = '<p>No users found in database.</p>';
+            } else {
+                let html = '<h3>Current Users:</h3>';
+                users.forEach((user, index) => {
+                    html += `
+                        <div style="border: 1px solid #ccc; padding: 10px; margin: 10px 0; border-radius: 5px;">
+                            <strong>User ${index + 1}:</strong><br>
+                            <strong>Name:</strong> ${user.name}<br>
+                            <strong>Email:</strong> ${user.email}<br>
+                            <strong>Phone:</strong> ${user.phone}<br>
+                            <strong>Address:</strong> ${user.address}<br>
+                            <strong>Password:</strong> ${user.password}<br>
+                            <strong>Created:</strong> ${new Date(user.createdAt).toLocaleString()}
+                        </div>
+                    `;
+                });
+                usersList.innerHTML = html;
+            }
+        }
+
+        function clearDatabase() {
+            if (confirm('Are you sure you want to clear all users?')) {
+                localStorage.removeItem('users');
+                localStorage.removeItem('currentUser');
+                displayUsers();
+                alert('Database cleared!');
+            }
+        }
+
+        function checkLogin() {
+            const email = 'markony04@gmail.com';
+            const password = 'M@rky4199046';
+            const result = userDB.login(email, password);
+            
+            alert(`Login Test Result:\nEmail: ${email}\nPassword: ${password}\nSuccess: ${result.success}\nMessage: ${result.message}`);
+            
+            if (result.success) {
+                alert(`User found: ${JSON.stringify(result.user, null, 2)}`);
+            }
+        }
+
+        function goHome() {
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

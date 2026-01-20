@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arkela - Log In</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo">Arkela</div>
+        <div class="home-icon" onclick="goHome()"></div>
+        <div class="login-form">
+            <h2 class="form-title">Welcome Back</h2>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">Username:</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <div class="form-buttons">
+                    <button type="submit" class="submit-button">Log In</button>
+                    <button type="button" class="cancel-button" onclick="goHome()">Cancel</button>
+                </div>
+                <div class="form-footer">
+                    <p>Don't have an account? <a href="signup.html" class="link">Sign up</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script src="database.js"></script>
+    <script src="login-script.js"></script>
+    <script>
+        // Add debug info display
+        document.addEventListener('DOMContentLoaded', function() {
+            const debugDiv = document.createElement('div');
+            debugDiv.style.cssText = 'position: fixed; top: 10px; right: 10px; background: black; color: yellow; padding: 10px; border-radius: 5px; font-family: monospace; font-size: 12px; max-width: 300px; z-index: 9999;';
+            debugDiv.innerHTML = '<h4>Login Debug:</h4><div id="login-debug">Loading...</div>';
+            document.body.appendChild(debugDiv);
+            
+            function updateDebug(message) {
+                const debugEl = document.getElementById('login-debug');
+                if (debugEl) {
+                    debugEl.innerHTML += '<br>' + message;
+                }
+            }
+            
+            // Check initial state
+            updateDebug('localStorage users: ' + localStorage.getItem('users'));
+            updateDebug('Database users count: ' + (userDB ? userDB.getAllUsers().length : 'DB not loaded'));
+            
+            // Show all users for reference
+            if (userDB) {
+                const users = userDB.getAllUsers();
+                updateDebug('Available usernames:');
+                users.forEach((user, index) => {
+                    const displayName = user.username || user.name || 'Unknown';
+                    updateDebug(`  ${index + 1}. "${displayName}"`);
+                });
+            }
+            
+            // Override console.log to capture login logs
+            const originalLog = console.log;
+            console.log = function(...args) {
+                originalLog.apply(console, args);
+                if (args[0] && (args[0].includes('LOGIN') || args[0].includes('Attempting'))) {
+                    updateDebug(args.join(' '));
+                }
+            };
+        });
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js').then(reg => {
+                console.log('Service Worker registered');
+            }).catch(err => {
+                console.log('Service Worker registration failed:', err);
+            });
+        }
+    </script>
+</body>
+</html>

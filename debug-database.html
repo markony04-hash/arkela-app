@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PaBiLi - Database Debug</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="signup-container">
+        <div class="logo">PaBiLi - Debug</div>
+        <div class="home-icon" onclick="goHome()"></div>
+        <div class="database-content">
+            <h2 class="form-title">Database Debug Tools</h2>
+            
+            <div style="background: #000000; padding: 15px; margin: 10px 0; border-radius: 5px; color: #ffff00;">
+                <h3 style="color: #ffff00;">Current Status:</h3>
+                <div id="status-info" style="color: #ffff00;"></div>
+            </div>
+            
+            <div style="background: #000000; padding: 15px; margin: 10px 0; border-radius: 5px; color: #ffff00;">
+                <h3 style="color: #ffff00;">Test Sign Up:</h3>
+                <input type="text" id="test-username" placeholder="Username" style="width: 100%; margin: 5px 0; padding: 10px; border-radius: 5px; border: none;">
+                <input type="text" id="test-phone" placeholder="Phone" style="width: 100%; margin: 5px 0; padding: 10px; border-radius: 5px; border: none;">
+                <input type="text" id="test-address" placeholder="Address" style="width: 100%; margin: 5px 0; padding: 10px; border-radius: 5px; border: none;">
+                <input type="password" id="test-password" placeholder="Password" style="width: 100%; margin: 5px 0; padding: 10px; border-radius: 5px; border: none;">
+                <button onclick="testSignUp()" class="submit-button">Test Sign Up</button>
+            </div>
+            
+            <div id="debug-output" style="background: #000000; padding: 15px; margin: 10px 0; border-radius: 5px; color: #ffff00; font-family: monospace; font-size: 12px; max-height: 300px; overflow-y: auto;"></div>
+            
+            <button onclick="refreshStatus()" class="submit-button">Refresh Status</button>
+            <button onclick="clearDebug()" class="cancel-button">Clear Debug Log</button>
+        </div>
+    </div>
+    
+    <script src="database.js"></script>
+    <script>
+        let debugLog = [];
+        
+        function log(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            debugLog.push(`[${timestamp}] ${message}`);
+            updateDebugOutput();
+        }
+        
+        function updateDebugOutput() {
+            const output = document.getElementById('debug-output');
+            output.innerHTML = debugLog.join('<br>');
+            output.scrollTop = output.scrollHeight;
+        }
+        
+        function refreshStatus() {
+            log('=== REFRESHING STATUS ===');
+            
+            // Check localStorage directly
+            const localStorageUsers = localStorage.getItem('users');
+            log(`localStorage users: ${localStorageUsers}`);
+            
+            // Check via database
+            const dbUsers = userDB.getAllUsers();
+            log(`Database users count: ${dbUsers.length}`);
+            log(`Database users: ${JSON.stringify(dbUsers, null, 2)}`);
+            
+            // Check current user
+            const currentUser = userDB.getCurrentUser();
+            log(`Current user: ${JSON.stringify(currentUser)}`);
+            
+            // Update status display
+            const statusInfo = document.getElementById('status-info');
+            statusInfo.innerHTML = `
+                <p style="color: #ffff00;"><strong>localStorage Users:</strong> ${localStorageUsers || 'null'}</p>
+                <p style="color: #ffff00;"><strong>Database Users Count:</strong> ${dbUsers.length}</p>
+                <p style="color: #ffff00;"><strong>Current User:</strong> ${currentUser ? currentUser.username : 'None'}</p>
+            `;
+            
+            log('Status refreshed');
+        }
+        
+        function testSignUp() {
+            log('=== TEST SIGN UP ===');
+            
+            const username = document.getElementById('test-username').value.trim();
+            const phone = document.getElementById('test-phone').value.trim();
+            const address = document.getElementById('test-address').value.trim();
+            const password = document.getElementById('test-password').value;
+            
+            log(`Test data: username=${username}, phone=${phone}, address=${address}, password=${password ? '***' : 'empty'}`);
+            
+            if (!username || !phone || !address || !password) {
+                log('ERROR: All fields are required');
+                alert('Please fill all fields for test sign up');
+                return;
+            }
+            
+            const userData = { username, phone, address, password };
+            log(`Calling userDB.signUp with: ${JSON.stringify(userData)}`);
+            
+            const result = userDB.signUp(userData);
+            log(`Sign up result: ${JSON.stringify(result)}`);
+            
+            if (result.success) {
+                log('SUCCESS: Test user created');
+                alert('Test user created successfully!');
+                refreshStatus();
+            } else {
+                log(`FAILED: ${result.message}`);
+                alert(`Sign up failed: ${result.message}`);
+            }
+        }
+        
+        function clearDebug() {
+            debugLog = [];
+            updateDebugOutput();
+        }
+        
+        function goHome() {
+            window.location.href = 'index.html';
+        }
+        
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', function() {
+            log('Database Debug Page Loaded');
+            refreshStatus();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arkela - Order Received</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="order-received-container">
+        <div class="logo">Arkela</div>
+        <div class="profile-icon" onclick="toggleProfile()"></div>
+        <div class="home-icon" onclick="goHome()"></div>
+        <div class="order-received-content">
+            <div class="order-received-title">ORDER RECEIVED!</div>
+            <div class="looking-drivers">
+    <span><span>L</span><span>o</span><span>o</span><span>k</span><span>i</span><span>n</span><span>g</span></span>
+    <span><span>f</span><span>o</span><span>r</span></span>
+    <span><span>a</span><span>v</span><span>a</span><span>i</span><span>l</span><span>a</span><span>b</span><span>l</span><span>e</span></span>
+    <span><span>d</span><span>r</span><span>i</span><span>v</span><span>e</span><span>r</span><span>s</span><span>.</span></span>
+</div>
+<div class="stick-container">
+    <div class="stick-person">
+        <div class="stick-head">
+            <div class="stick-eyes">
+                <div class="stick-eye left"></div>
+                <div class="stick-eye right"></div>
+            </div>
+        </div>
+        <div class="stick-body"></div>
+        <div class="stick-arms">
+            <div class="stick-arm left"></div>
+            <div class="stick-arm right"></div>
+        </div>
+    </div>
+</div>
+            <div class="thank-you">Maraming SALAMAT!</div>
+        </div>
+    </div>
+    
+    <!-- Profile Side Panel -->
+    <div id="profile-panel" class="profile-panel">
+        <div class="profile-panel-content">
+            <div class="profile-panel-header">
+                <div class="profile-panel-close" onclick="toggleProfile()">×</div>
+            </div>
+            
+            <!-- Logged In State -->
+            <div id="logged-in-view" class="profile-view" style="display: none;">
+                <div class="profile-panel-icon"></div>
+                <div class="profile-panel-info">
+                    <div class="profile-welcome">Welcome!</div>
+                    <div class="profile-name" id="profile-name">Juan Dela Cruz</div>
+                    <div class="profile-number" id="profile-number">+63 912 345 6789</div>
+                    <div class="profile-address" id="profile-address">123 Main St, Manila, Philippines</div>
+                </div>
+                <div class="profile-panel-actions">
+                    <div class="profile-logout-button" onclick="logOut()">log out</div>
+                </div>
+            </div>
+            
+            <!-- Not Logged In State -->
+            <div id="not-logged-in-view" class="profile-view">
+                <div class="profile-panel-icon"></div>
+                <div class="profile-panel-actions">
+                    <div class="profile-login-button" onclick="logIn()">log-in</div>
+                    <div class="profile-signup-button" onclick="signUp()">sign up</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="database.js"></script>
+    <script src="order-received-script.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js').then(reg => {
+                console.log('Service Worker registered');
+            }).catch(err => {
+                console.log('Service Worker registration failed:', err);
+            });
+        }
+    </script>
+</body>
+</html>

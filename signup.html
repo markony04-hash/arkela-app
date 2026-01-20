@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arkela - Sign Up</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="signup-container">
+        <div class="logo">Arkela</div>
+        <div class="home-icon" onclick="goHome()"></div>
+        <div class="signup-form">
+            <h2 class="form-title">Create Account</h2>
+            <form id="signup-form">
+                <div class="form-group">
+                    <label for="username">Username:</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number:</label>
+                    <input type="tel" id="phone" name="phone" required>
+                </div>
+                <div class="form-group">
+                    <label for="address">Address:</label>
+                    <textarea id="address" name="address" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <div class="form-group">
+                    <label for="confirm-password">Confirm Password:</label>
+                    <input type="password" id="confirm-password" name="confirm-password" required>
+                </div>
+                <div class="form-buttons">
+                    <button type="submit" class="submit-button">Sign Up</button>
+                    <button type="button" class="cancel-button" onclick="goHome()">Cancel</button>
+                    <button type="button" class="submit-button" onclick="checkDatabaseHere()" style="background: #ff6b35;">Check Database</button>
+                    <button type="button" class="submit-button" onclick="testLoginHere()" style="background: #00ff00;">Test Login</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script src="database.js"></script>
+    <script src="signup-script.js"></script>
+    <script>
+        // Add debug info display
+        document.addEventListener('DOMContentLoaded', function() {
+            const debugDiv = document.createElement('div');
+            debugDiv.style.cssText = 'position: fixed; top: 10px; right: 10px; background: black; color: yellow; padding: 10px; border-radius: 5px; font-family: monospace; font-size: 12px; max-width: 300px; z-index: 9999;';
+            debugDiv.innerHTML = '<h4>Signup Debug:</h4><div id="signup-debug">Loading...</div>';
+            document.body.appendChild(debugDiv);
+            
+            function updateDebug(message) {
+                const debugEl = document.getElementById('signup-debug');
+                if (debugEl) {
+                    debugEl.innerHTML += '<br>' + message;
+                }
+            }
+            
+            // Check initial state
+            updateDebug('localStorage users: ' + localStorage.getItem('users'));
+            updateDebug('Database users count: ' + (userDB ? userDB.getAllUsers().length : 'DB not loaded'));
+            
+            // Override console.log to capture signup logs
+            const originalLog = console.log;
+            console.log = function(...args) {
+                originalLog.apply(console, args);
+                if (args[0] && args[0].includes('SIGN UP')) {
+                    updateDebug(args.join(' '));
+                }
+            };
+        });
+        
+        function checkDatabaseHere() {
+            const users = userDB.getAllUsers();
+            console.log('=== DATABASE CHECK FROM SIGNUP PAGE ===');
+            console.log('Users found:', users.length);
+            console.log('Users data:', users);
+            
+            let message = `Database contains ${users.length} users:\n\n`;
+            users.forEach((user, index) => {
+                const displayName = user.username || user.name || 'Unknown';
+                const displayEmail = user.email || 'N/A';
+                message += `User ${index + 1}: ${displayName}\n`;
+                message += `Email: ${displayEmail}\n`;
+                message += `Phone: ${user.phone}\n`;
+                message += `Address: ${user.address}\n`;
+                message += `Created: ${new Date(user.createdAt).toLocaleString()}\n\n`;
+            });
+            
+            alert(message);
+        }
+        
+        function testLoginHere() {
+            const users = userDB.getAllUsers();
+            if (users.length === 0) {
+                alert('No users found in database!');
+                return;
+            }
+            
+            // Test login with the first user
+            const testUser = users[0];
+            const testUsername = testUser.username || testUser.name;
+            const testPassword = testUser.password;
+            
+            console.log('Testing login with:', testUsername, testPassword);
+            const result = userDB.login(testUsername, testPassword);
+            
+            if (result.success) {
+                const displayName = result.user.name || result.user.username || 'User';
+                alert(`✓ Login test successful! Welcome, ${displayName}!`);
+            } else {
+                alert(`✗ Login test failed: ${result.message}`);
+            }
+        }
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js').then(reg => {
+                console.log('Service Worker registered');
+            }).catch(err => {
+                console.log('Service Worker registration failed:', err);
+            });
+        }
+    </script>
+</body>
+</html>
